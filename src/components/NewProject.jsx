@@ -1,8 +1,10 @@
 import { use } from 'react';
 import Input from './Input';
 import { useRef } from 'react';
+import Modal from './Modal';
 
-export default function NewProject({onAdd}) {
+export default function NewProject({ onAdd, onCancel }) {
+  const modal = useRef();
   const title = useRef();
   const description = useRef();
   const dueDate = useRef();
@@ -12,21 +14,32 @@ export default function NewProject({onAdd}) {
     const enteredDescription = description.current.value;
     const enteredDueDate = dueDate.current.value;
 
-    //! Validation
+    if (
+      enteredTitle.trim() === '' ||
+      enteredDescription.trim() === '' ||
+      enteredDueDate.trim() === ''
+    ) {
+      modal.current.open();
+      return;
+    }
 
     onAdd({
-        title: enteredTitle,
-        description: enteredDescription,
-        dueDate: enteredDueDate
+      title: enteredTitle,
+      description: enteredDescription,
+      dueDate: enteredDueDate,
     });
   }
 
-
   return (
+    <>
+    <Modal ref={modal} buttonCaption="Ok">
+      <h2 className='text-xl font-black text-stone-700 my-4'>Invalid input!</h2>
+      <p className='text-stone-600 mb-4'>Please fill all the input fields with valid input!</p>
+    </Modal>
     <div className='w-[35rem] mt-16'>
       <menu className='flex items-center justify-end gap-4 my-4'>
         <li>
-          <button className='text-stone-800 hover:text-stone-950'>
+          <button className='text-stone-900 hover:text-stone-950' onClick={onCancel}>
             Cancel
           </button>
         </li>
@@ -40,10 +53,11 @@ export default function NewProject({onAdd}) {
         </li>
       </menu>
       <div>
-        <Input type="text" ref={title} label='Title'></Input>
+        <Input type='text' ref={title} label='Title'></Input>
         <Input ref={description} label='Description' textarea></Input>
-        <Input type="date" ref={dueDate} label='Due Date'></Input>
+        <Input type='date' ref={dueDate} label='Due Date'></Input>
       </div>
     </div>
+    </>
   );
 }
